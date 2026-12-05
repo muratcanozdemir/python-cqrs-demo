@@ -1,22 +1,63 @@
 [project]
 name = "cqrs-demo"
 version = "0.1.0"
-description = "Before/after CQRS demo with FastAPI + MongoDB"
-requires-python = ">=3.11"
+description = "Before/after CQRS demo with FastAPI and MongoDB: idempotent projections, replay, bounded failure"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Murat Can Ozdemir" }]
 dependencies = [
-    'ruff","fastapi",
-    "uvicorn",
-    "pymongo",
-    "pydantic"
-]
-[project.optional-dependencies]
-dev = [
-    "pytest",
-    "pytest-cov",
-    "ruff",
-    "syft",
-    "hatch"
+    "fastapi>=0.165.1",
+    "pydantic>=2.14.4",
+    "pymongo>=4.20.2",
+    "uvicorn>=0.55.0",
 ]
 
-[tool.uvicorn]
-factory = true
+[project.scripts]
+cqrs-demo = "cqrs_demo.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cqrs_demo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# a stuck test fails with a stack dump instead of hanging the run
+faulthandler_timeout = 60
+faulthandler_exit_on_timeout = true
+addopts = "-ra --strict-markers --cov=cqrs_demo --cov-branch --cov-report=term-missing:skip-covered"
+filterwarnings = [
+    "error",
+    # raised on import by FastAPI's own use of OpenTelemetry
+    "ignore:The opentelemetry._logs module is deprecated:DeprecationWarning",
+]
+
+[tool.coverage.run]
+source = ["cqrs_demo"]
+branch = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PT", "PERF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["cqrs_demo"]
+mypy_path = "src"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
