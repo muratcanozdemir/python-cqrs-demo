@@ -1,0 +1,13 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: python-cqrs-demo
+  description: CQRS with plain Python and MongoDB, with idempotent projections, replay and bounded failure.
+  tags: [python, service, cqrs, mongodb]
+  annotations:
+    github.com/project-slug: muratcanozdemir/python-cqrs-demo
+    backstage.io/techdocs-ref: dir:.
+spec:
+  type: service
+  owner: user:default/muratcanozdemir
+  lifecycle: experimental
